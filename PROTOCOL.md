@@ -1,0 +1,29 @@
+# Prospective study: checking a prover-guided update
+
+Status: fixed before scientific implementation or outcome execution. All cases are authored finite deterministic trees; no LLM, learned verifier, author-code execution or paper benchmark reproduction. CPU only. No novelty claim for the standard policy-improvement condition.
+
+## Question
+
+How often does a per-state policy-improvement check reject a prover-guided proposal, what return is retained after an ordinary-update fallback, and how much does a bounded-error check abstain compared with a check using the point estimate? The study measures this complete finite grid, not a population estimate or an optimization of hyperparameters.
+
+## Source and implementation convention
+
+Setlur et al., Rewarding Progress, final ICLR2025 PDF (sources/conference-acquisition.json). Equations5 and13 motivate an old-policy-weighted exponential update with score Q^pi+alpha*A^mu. We explicitly normalize positive weights by their sum; the printed Eq14 and some intermediate bound expressions remain ambiguous. We do not test, use as a certificate, correct or claim to disprove Theorem3.1. AppendixG's all-action Q/advantage offset equality and the matched-prover learning-rate equality are required checks. Our gate is the standard policy-improvement sufficient condition, directly evaluated on our trees.
+
+## Complete cohort
+
+Two decisions, binary actions, three nonterminal prefix states: root, left, right. Four terminal rewards enumerate all16 binary assignments in lexicographic order. A policy specifies probability of action1 at each of the three states. Enumerate all27 policies on {0.05,0.5,0.95}^3 for both base and prover. Keep constant rewards, weak/strong, aligned/misaligned and tied cases; no exclusions. Exact values are computed by backward induction, terminal rewards undiscounted, state distribution for reporting value is the root. All three states are checked for gate acceptance, so the gate is stronger than a root-only check.
+
+Primary exact-value grid:16*27*27*2*3=69,984 cases, alpha in{1,3}, learning rate gamma in{0.01,0.1,1}. All policies proposed simultaneously from the old values. Proposed action probabilities are normalized old probabilities times exp(gamma*score). A^mu=Q^mu minus prover's own state value. Gate accepts the whole proposal only if sum_a(proposal-old)*Q^pi>=0 at every state; otherwise use ordinary exponential Q^pi update at the same gamma. No selection of only favorable states, trajectories or settings.
+
+Primary outputs: full-cohort count of raw proposals decreasing root value (tolerance1e-12), accepted/rejected counts, gate vs raw wins/ties/losses and mean/min/max root-return difference; compare gate and raw with ordinary at gamma, ordinary at (1+alpha)*gamma, and a dynamic-programming optimal deterministic policy (lowest-action tie-break). Retain all controls even when stronger. Report by alpha/gamma and by prover strength relative to base; strength is actual root return, not a correctness label. No inferential CI: this is an exhaustive authored finite grid.
+
+Secondary bounded-error grid: same16*27*27 tasks, fixed alpha3/gamma0.1, root Q estimates independently offset by signs{-1,+1}^2 at epsilon{0.05,0.2}, clipped[0,1]; last-step Q known exactly from terminal reward. Total93,312 cases. Prover advantages remain exact oracle values. Raw proposal uses estimated base Q plus alpha*A^mu. Compare (i) naive point-estimate per-state gate, (ii) interval gate and (iii) unchanged old policy. Both gates fall back to unchanged old policy when rejected, isolating certification rather than hiding an unavailable exact-Q fallback. For each action, interval lower=max(0,qhat-epsilon), upper=min(1,qhat+epsilon); for delta>0 choose lower, delta<0 upper to minimize sum delta*Q. Terminal-state intervals are point values. Interval gate accepts only when every lower bound is >=0. The constructed true Q is within the intervals; checking this is mandatory. Report actual root decreases among accepted updates for each gate, acceptance and mean return; do not claim these deterministic intervals are statistically calibrated or valid for real learned verifiers. No tuning after results.
+
+## Validation and retained artifacts
+
+Implement runner and independent checker before execution. Checker uses separate Decimal arithmetic, direct trajectory summation and explicit action probabilities to reconstruct every policy/value/gate/metric, not runner imports. Numerical comparisons abs/rel1e-12; exact identities, cohort cardinality and IDs exact. All-action Q-shaping equality and centered-advantage equality within1e-12; matched prover PAV equals ORM at(1+alpha)*gamma within1e-12 across the grid. Every gate acceptance decision is retained exactly. Edge values near zero may require Decimal sign review; preserve first output, do not silently alter a gate or tolerance. Store complete input grid, compact row-level results, aggregate summaries, run receipt, validation and source hashes. Fresh reproduction writes a separate directory and compares numeric outputs under this registered tolerance; original outputs immutable. Stop on failed invariants and record before any amendment. No model resources or MPS use.
+
+## Application
+
+Build a local policy-update review desk with an editable two-stage routing example, base/prover probability controls, exact and bounded-error views, actual old/proposed/accepted values, rejection reasons for each state, and downloadable full review. Authored examples are labeled. Saved census charts expose all controls, including optimal oracle, full failures and conservative rejections. Show question, actual finding and usable inspection first; detailed source/methods on demand. Browser arithmetic checked against all saved cases. No entered-text transmission. No outcome, usability, deployment, performance or accessibility claim before corresponding checks.

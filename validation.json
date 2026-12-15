@@ -1,0 +1,14 @@
+{
+  "status": "passed",
+  "rows": 163296,
+  "counts": {
+    "exact": 69984,
+    "bounded": 93312
+  },
+  "decimal_precision": 35,
+  "max_numeric_error": "3.4305314553537122927E-16",
+  "near_zero_margin_checks": 265680,
+  "near_zero_policy": "literal recorded float sign checked; Decimal signs required away from 1e-12 boundary",
+  "summary_groups": 18,
+  "scope": "all saved rows independently reconstructed; no model or population inference"
+}

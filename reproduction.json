@@ -1,0 +1,16 @@
+{
+  "status": "passed",
+  "bodies_byte_identical": 4,
+  "original_manifest": {
+    "cases.csv.gz": "3a3afed69f6a6900864558c138920b9e0939ef310e71dfd22a552fc9d7389691",
+    "cohort.json": "c7b0dc9788e442a98fcb7d107d09a5193beabeca9278d9979b875b670f84f3a9",
+    "summary.json": "ef4c5cec0bd0f986f77007f1e97303ff09c1203e2c96518ce759e6359b6d8285"
+  },
+  "runner_commit": "0a67ecd",
+  "protocol_commit": "dcfaa03",
+  "first_outcomes_commit": "ce7efef",
+  "platform": "macOS-26.6-arm64-arm-64bit-Mach-O",
+  "python": "3.14.7",
+  "node": "v24.4.0",
+  "scope": "Fresh full authored census, no model inference. Original outputs preserved."
+}

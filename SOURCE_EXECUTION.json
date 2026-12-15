@@ -1,0 +1,25 @@
+{
+  "source_papers": {
+    "final": {
+      "url": "https://proceedings.iclr.cc/paper_files/paper/2025/file/98711dea460bdefe0e651ca23ec98ba2-Paper-Conference.pdf",
+      "bytes": 1425058,
+      "sha256": "1b14865b38c3a77f38827045f67297bec1ffe03183cda2559d66c6d31b5a4b1d",
+      "prior_openreview_attempt": "HTTP403; no body acquired"
+    },
+    "preprint": {
+      "url": "https://arxiv.org/pdf/2410.08146v1",
+      "sha256": "b6d4572d38985f10bfa418d8db857877a6800a5e85984642a525d60565364864",
+      "bytes": 1594782
+    }
+  },
+  "protocol_commit": "dcfaa03",
+  "implementation_and_checker_commit": "0a67ecd",
+  "first_outcomes_commit": "ce7efef",
+  "scope": "Authored finite census, not model inference or author-code execution",
+  "no_author_code_executed": true,
+  "original_results_manifest": {
+    "cases.csv.gz": "3a3afed69f6a6900864558c138920b9e0939ef310e71dfd22a552fc9d7389691",
+    "cohort.json": "c7b0dc9788e442a98fcb7d107d09a5193beabeca9278d9979b875b670f84f3a9",
+    "summary.json": "ef4c5cec0bd0f986f77007f1e97303ff09c1203e2c96518ce759e6359b6d8285"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "rows": 163296,
+  "numericFieldsChecked": 3755808,
+  "maxError": 2.220446049250313e-16,
+  "roundingDecisionDifferences": 0,
+  "invalidInputsRejected": 7,
+  "scope": "All saved case inputs, three policy vectors, return values and per-state margins checked. Literal gate decision differences are explicitly counted; saved census statistics remain source-of-truth."
+}

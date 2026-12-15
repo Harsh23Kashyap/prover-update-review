@@ -1,0 +1,17 @@
+{
+  "PROTOCOL.md": "7573c14f5bec4ce48ac17b8ba85b2a1bab270fa84f57dc95b39bad280eba7b58",
+  "study.py": "a794c920142c958c81af1239d6e96a899d187483f9db294c07e988197ba5d98b",
+  "check_results.py": "103774b05045cce82dbce37a399f10204f9123cd2d4595af18fe0c3f88b7b24a",
+  "check_cohort.py": "a4417a4d4d76ba255dd19ed3b9efeae376df95b2056cb18b7381fa337c18c747",
+  "SOURCE_EXECUTION.json": "d0d59150542a607f24db915527fe8ffad2eb16b3e6fb0e6c26c5495d0ecb34c8",
+  "READING_REVIEW.md": "8281279da8b50ad315b9233c4d827ccf0c50a68746f236ab084e3bce15bdf169",
+  "results/cases.csv.gz": "3a3afed69f6a6900864558c138920b9e0939ef310e71dfd22a552fc9d7389691",
+  "results/cohort.json": "c7b0dc9788e442a98fcb7d107d09a5193beabeca9278d9979b875b670f84f3a9",
+  "results/summary.json": "ef4c5cec0bd0f986f77007f1e97303ff09c1203e2c96518ce759e6359b6d8285",
+  "results/manifest.json": "8588467dcd553045dd18739de36628c3499577a75f3d3fca0f773820e01c586a",
+  "validation.json": "36800ef49950f4165d106fc419f3f29fd82282aafc19bb2be0036fc99bc5725a",
+  "reproduction.json": "71a867d47795688882c254c9676221fb5f0494b9f68848245dbbeb496cb85abe",
+  "browser-math-validation.json": "a32eecf954967106ba0634e19be7af9c7811e68fe707c274d272e9c7a3cac8a9",
+  "examples.json": "19ca3c15379efbe67248300d6127de14ba9adb765b236343cb1c15526570f9d7",
+  "FINDINGS.md": "5cc72ebd2ae476f85ce62d5e492425eb8c9ab81ea1b68ac656586fd2ee3b3d69"
+}
