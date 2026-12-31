@@ -6,3 +6,10 @@
 #ui-edit-bar{color-scheme:light}#ui-edit-bar select{color:#374151!important;background:#fff!important}#ui-edit-bar label{color:#374151!important}#ui-editor-modal{color-scheme:dark}
 
 #badge-panel button:not([onclick*=WIP]){color:#000!important}
+
+#tree .tree-path + text {
+  paint-order: stroke fill;
+  stroke: var(--surface);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
