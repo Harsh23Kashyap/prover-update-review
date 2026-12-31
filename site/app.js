@@ -14,18 +14,47 @@ function render(){
  try{const input=read(),out=inspect(input);current={input,out};$('error').hidden=true;$('valid-result').hidden=false;$('export').disabled=false;const hold=!out.pass;
  $('verdict').textContent=hold?'Hold this proposal':'The proposal passes each state check';$('verdict').parentElement.classList.toggle('hold',hold);
  $('verdict-detail').textContent=hold?(input.epsilon?'Keep the old policy. At least one state has a negative worst-case margin.':'Use the ordinary update instead. At least one state moves against the old success values.'):'This finite check accepts the proposal. It does not establish a real-model safety guarantee.';
+ const announcement = `${$('verdict').textContent}. ${$('verdict-detail').textContent}`;
+ const verdictStatus = $('verdict-announcement');
+ if (verdictStatus.textContent !== announcement) verdictStatus.textContent = announcement;
  $('values').innerHTML=[['Old success',out.oldValue],['Raw proposal',out.rawValue],['Checked policy',out.acceptedValue]].map(([name,v])=>`<div><span>${name}</span><b>${fmt(v)}</b></div>`).join('');
  $('margins').innerHTML=names.map((name,i)=>`<tr><td>${name}</td><td>${fmt(input.base[i])}</td><td>${fmt(out.raw[i])}</td><td>${Math.abs(out.margin[i])<1e-12?'≈ 0 (rounding scale)':fmt(out.margin[i],6)}</td><td class="${out.margin[i]>=0?'tag-pass':'tag-hold'}">${out.margin[i]>=0?'Pass':'Hold'}</td></tr>`).join('');
  $('all-controls').innerHTML=[['Unchanged policy',out.oldValue],['Raw prover-guided proposal',out.rawValue],['Checked policy',out.acceptedValue],['Point-estimate gate',out.pointValue],['Ordinary · same rate',out.ordinaryValue],['Ordinary · matched rate',out.matchedValue],['Optimal terminal-reward oracle',out.optimal]].map(([name,v])=>`<div class="control-row"><span>${name}</span><b>${fmt(v,6)}</b></div>`).join('')+'<p class="micro">All controls see the same authored tree. The optimal oracle knows terminal rewards. It is not an available learned verifier. Ordinary controls use exact Q-values even in bounded mode, so they are privileged references there.</p>';
- drawTree();}catch(error){current=null;stop();$('error').textContent=error.message;$('error').hidden=false;$('valid-result').hidden=true;$('export').disabled=true;}
+ drawTree();}catch(error){current=null;stop();$('verdict-announcement').textContent='';$('step-announcement').textContent='';$('error').textContent=error.message;$('error').hidden=false;$('valid-result').hidden=true;$('export').disabled=true;}
 }
 function drawTree(){if(!current)return;const {input,out}=current;const positions=[[220,35],[110,115],[330,115],[55,215],[165,215],[275,215],[385,215]];const edges=[[0,1,1-out.raw[0]],[0,2,out.raw[0]],[1,3,1-out.raw[1]],[1,4,out.raw[1]],[2,5,1-out.raw[2]],[2,6,out.raw[2]]];
  $('tree').innerHTML=`<svg viewBox="0 0 440 255" role="img" aria-label="Proposed routing tree with three decision states and four terminal rewards"><title>Proposed branch probabilities and terminal outcomes</title>${edges.map(([a,b,p],i)=>{const [x,y]=positions[a],[xx,yy]=positions[b];return `<path class="tree-path" d="M${x} ${y+16} C${x} ${y+48},${xx} ${yy-50},${xx} ${yy-18}" fill="none" stroke="${step>=(i<2?1:2)?'var(--green)':'var(--line)'}" stroke-width="${2+6*p}"/><text x="${(x+xx)/2+(i%2?16:-16)}" y="${(y+yy)/2+8}" fill="var(--muted)" text-anchor="middle" font-size="16">${fmt(p,2)}</text>`;}).join('')}${positions.map(([x,y],i)=>i<3?`<rect x="${x-38}" y="${y-17}" width="76" height="34" rx="17" fill="var(--surface)" stroke="${step===3?(out.margin[i]>=0?'var(--green)':'var(--red)'):'var(--ink)'}" stroke-width="${step===3?3:1.5}"/><text x="${x}" y="${y+5}" fill="var(--ink)" text-anchor="middle" font-size="16">${['Root','Left','Right'][i]}</text>`:`<circle cx="${x}" cy="${y}" r="20" fill="${input.reward[i-3]?'var(--accent)':'var(--surface)'}" stroke="var(--ink)"/><text x="${x}" y="${y+5}" fill="${input.reward[i-3]?'#17251f':'var(--ink)'}" font-size="18" font-weight="bold" text-anchor="middle">${input.reward[i-3]}</text>`).join('')}</svg>`;
  const labels=['Begin with the old policy','Propose the root decision','Propose the second decisions','Check the margin at every state'];$('step-label').textContent=`${step+1} / 4 · ${labels[step]}`;$('next').disabled=step===3;
 }
 function stop(){clearInterval(timer);timer=null;$('stop').disabled=true;$('play').textContent='Play the check';}
-function next(){if(!current)return;step=Math.min(3,step+1);drawTree();if(step===3)stop();}
-function play(){if(!current)return;if(matchMedia('(prefers-reduced-motion: reduce)').matches){$('save-status').textContent='Reduced motion: use Next step to inspect the four stages.';return;}stop();step=0;drawTree();$('stop').disabled=false;$('play').textContent='Restart check';timer=setInterval(next,1100);}
+function advance(announce) {
+  if (!current) return;
+  step = Math.min(3, step + 1);
+  drawTree();
+  if (step === 3) stop();
+  if (announce) announceStep();
+  else if (step === 3) announceStep('Playback finished. ');
+}
+function announceStep(prefix = '') {
+  $('step-announcement').textContent = prefix + $('step-label').textContent;
+}
+function next() {
+  stop();
+  advance(true);
+}
+function play() {
+  if (!current) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    $('step-announcement').textContent = 'Reduced motion: use Next step to inspect the four stages.';
+    return;
+  }
+  stop();
+  step = 0;
+  drawTree();
+  $('stop').disabled = false;
+  $('play').textContent = 'Restart check';
+  timer = setInterval(() => advance(false), 1100);
+}
 function tab(name){stop();for(const pane of ['inspect','census','source'])$(pane+'-panel').hidden=pane!==name;document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===name)));if(name==='census')drawCensus();}
 async function load(){study=null;$('retry').hidden=true;$('census-content').hidden=true;$('load-state').textContent='Loading saved census…';try{const response=await fetch('study.json',{cache:'no-store'});if(!response.ok)throw Error(`Census unavailable (${response.status}).`);const data=await response.json();if(data.counts.exact!==69984||data.counts.bounded!==93312||!data.summary.exact)throw Error('Unexpected census data.');study=data;$('load-state').textContent='';$('retry').hidden=true;$('census-content').hidden=false;drawCensus();}catch(error){$('load-state').textContent=error.message+' The standalone inspector still works.';$('retry').hidden=false;$('census-content').hidden=true;}}
 function drawCensus(){if(!study)return;const g=study.summary[phase],n=g.n;
@@ -46,7 +75,7 @@ document.addEventListener('input',event=>{if(event.target.closest('#controls')){
 document.addEventListener('change',event=>{if(event.target.closest('#controls')){stop();step=0;render();}});
 document.addEventListener('submit',event=>{if(event.target.id==='controls')event.preventDefault();});
 document.addEventListener('click',event=>{const b=event.target.closest('button');if(!b)return;if(b.dataset.tab){tab(b.dataset.tab);return;}if(b.dataset.phase){phase=b.dataset.phase;drawCensus();return;}if(b.dataset.example){example(b.dataset.example);return;}
- try{switch(b.id){case'theme':document.body.classList.toggle('dark');b.setAttribute('aria-pressed',String(document.body.classList.contains('dark')));drawTree();break;case'reset':setInput(initial);status('Reset to the loss-caught example.');break;case'play':play();break;case'next':next();break;case'stop':stop();break;case'retry':$('load-state').textContent='Retrying saved census…';load();break;case'save':if(!current)throw Error('Fix the input fields before saving.');localStorage.setItem('prover-check-review-v1',JSON.stringify(snapshot()));status('Saved in this browser.');break;case'restore':{const saved=localStorage.getItem('prover-check-review-v1');if(!saved)throw Error('No saved review in this browser.');undo=snapshot();restore(JSON.parse(saved));$('undo').disabled=false;status('Restored saved review. Undo is available.');break;}case'undo':if(undo){restore(undo);undo=null;$('undo').disabled=true;status('Restored the previous working review.');}break;case'clear':localStorage.removeItem('prover-check-review-v1');status('Saved review cleared. Current inputs are unchanged.');break;case'export':if(!current)throw Error('Fix the inputs before exporting.');download('prover-check-review.json',{...snapshot(),result:current.out,source:'https://proceedings.iclr.cc/paper_files/paper/2025/file/98711dea460bdefe0e651ca23ec98ba2-Paper-Conference.pdf',scope:'Authored routing example; not a real-model safety certificate.'});status('Review prepared. Check your browser’s downloads.');break;case'export-census':if(study)download('prover-check-census.json',study);break;case'edit-copy':window.openEditor();break;}}catch(error){status(error.message);}
+ try{switch(b.id){case'theme':document.body.classList.toggle('dark');b.setAttribute('aria-pressed',String(document.body.classList.contains('dark')));drawTree();break;case'reset':setInput(initial);status('Reset to the loss-caught example.');break;case'play':play();break;case'next':next();break;case'stop':stop();announceStep('Playback paused. ');break;case'retry':$('load-state').textContent='Retrying saved census…';load();break;case'save':if(!current)throw Error('Fix the input fields before saving.');localStorage.setItem('prover-check-review-v1',JSON.stringify(snapshot()));status('Saved in this browser.');break;case'restore':{const saved=localStorage.getItem('prover-check-review-v1');if(!saved)throw Error('No saved review in this browser.');undo=snapshot();restore(JSON.parse(saved));$('undo').disabled=false;status('Restored saved review. Undo is available.');break;}case'undo':if(undo){restore(undo);undo=null;$('undo').disabled=true;status('Restored the previous working review.');}break;case'clear':localStorage.removeItem('prover-check-review-v1');status('Saved review cleared. Current inputs are unchanged.');break;case'export':if(!current)throw Error('Fix the inputs before exporting.');download('prover-check-review.json',{...snapshot(),result:current.out,source:'https://proceedings.iclr.cc/paper_files/paper/2025/file/98711dea460bdefe0e651ca23ec98ba2-Paper-Conference.pdf',scope:'Authored routing example; not a real-model safety certificate.'});status('Review prepared. Check your browser’s downloads.');break;case'export-census':if(study)download('prover-check-census.json',study);break;case'edit-copy':window.openEditor();break;}}catch(error){status(error.message);}
 });
 inputs();setInput(initial);load();
 const treeObserver=new IntersectionObserver(entries=>{if(entries.some(e=>!e.isIntersecting))stop();},{threshold:0});treeObserver.observe($('tree'));

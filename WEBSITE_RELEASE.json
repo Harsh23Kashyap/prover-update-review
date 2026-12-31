@@ -1,7 +1,7 @@
 {
   "site/.nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-  "site/app.js": "4bbf56d7b80fc8fe26b512272439842fabdeba2ef684985dfaf15214e3add474",
-  "site/index.html": "a6ca7a9f37e288a8a002429eef99e7f48295249cb2d1dc591f8aff2a6d4bc7cd",
+  "site/app.js": "32f5c841fff25e84266f5525a4fcb1ecf6371cf71d423c778ffc65ef5cb0560b",
+  "site/index.html": "481e53b103eb598d4a4f0a1da1ad9ab963f2fc051e96d53561a0294741cbff54",
   "site/math.mjs": "93604768392f7cf6093b2315bc7efcdc876b2ad91cd820d981299ba083c2fcae",
   "site/study.json": "251efee7c2c78eda7a88be6d7ccb03bd28e2f95a91c6d91e1118173fdd3d06cf",
   "site/style.css": "72324d37fcaa584759f182009fdad957c9fc233166589f51136a0e41d100671b"
